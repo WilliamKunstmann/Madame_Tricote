@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin - Madame Tricote</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-button {
+            padding: 10px 20px;
+            background-color: #ddd;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .tab-button.active {
+            background-color: #333;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        table th {
+            background-color: #f0f0f0;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #ddd;
+            font-weight: bold;
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status.confirmed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status.cancelled {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-confirm {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            background-color: #218838;
+        }
+
+        .btn-cancel {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background-color: #c82333;
+        }
+
+        .btn-delete {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #5a6268;
+        }
+
+        .filters {
+            background-color: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .summary-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .summary-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .pagination {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background-color: white;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .pagination button.active {
+            background-color: #333;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <header>
+            <h1>Panneau d'Administration - Madame Tricote</h1>
+            <p>Gestion des réservations de cours et d'ateliers</p>
+        </header>
+
+        <div id="alertContainer"></div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('cours')">Cours (Coaching)</button>
+            <button class="tab-button" onclick="switchTab('atelier')">Ateliers</button>
+            <button class="tab-button" onclick="switchTab('stats')">Statistiques</button>
+        </div>
+
+        <!-- COURS TAB -->
+        <div id="cours" class="tab-content active">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Filtrer par statut:</label>
+                    <select id="coursStatusFilter" onchange="loadCoursReservations()">
+                        <option value="">Tous</option>
+                        <option value="pending">En attente</option>
+                        <option value="confirmed">Confirmé</option>
+                        <option value="cancelled">Annulé</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>À partir de:</label>
+                    <input type="date" id="coursDateFilter" onchange="loadCoursReservations()">
+                </div>
+                <button class="btn btn-confirm" onclick="loadCoursReservations()">Rafraîchir</button>
+            </div>
+
+            <div class="summary">
+                <div class="summary-card">
+                    <h3>Total de réservations</h3>
+                    <div class="number" id="coursTotalCount">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>En attente</h3>
+                    <div class="number" id="coursPendingCount">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Confirmées</h3>
+                    <div class="number" id="coursConfirmedCount">-</div>
+                </div>
+            </div>
+
+            <div id="coursTableContainer" class="loading">Chargement...</div>
+        </div>
+
+        <!-- ATELIER TAB -->
+        <div id="atelier" class="tab-content">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Filtrer par statut:</label>
+                    <select id="atelierStatusFilter" onchange="loadAtelierReservations()">
+                        <option value="">Tous</option>
+                        <option value="pending">En attente</option>
+                        <option value="confirmed">Confirmé</option>
+                        <option value="cancelled">Annulé</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>À partir de:</label>
+                    <input type="date" id="atelierDateFilter" onchange="loadAtelierReservations()">
+                </div>
+                <button class="btn btn-confirm" onclick="loadAtelierReservations()">Rafraîchir</button>
+            </div>
+
+            <div class="summary">
+                <div class="summary-card">
+                    <h3>Total de réservations</h3>
+                    <div class="number" id="atelierTotalCount">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>En attente</h3>
+                    <div class="number" id="atelierPendingCount">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Confirmées</h3>
+                    <div class="number" id="atelierConfirmedCount">-</div>
+                </div>
+            </div>
+
+            <div id="atelierTableContainer" class="loading">Chargement...</div>
+        </div>
+
+        <!-- STATS TAB -->
+        <div id="stats" class="tab-content">
+            <div class="summary">
+                <div class="summary-card">
+                    <h3>Total Cours</h3>
+                    <div class="number" id="statsCourTotal">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Ateliers</h3>
+                    <div class="number" id="statsAtelierTotal">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Confirmations Cours</h3>
+                    <div class="number" id="statsCoursConfirmed">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Confirmations Ateliers</h3>
+                    <div class="number" id="statsAtelierConfirmed">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration - automatically detect environment
+        const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? 'http://localhost:3000/api'
+            : `${window.location.protocol}//${window.location.host}/api`;
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Deactivate all buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+
+            // Activate clicked button
+            event.target.classList.add('active');
+
+            // Load data
+            if (tabName === 'cours') {
+                loadCoursReservations();
+            } else if (tabName === 'atelier') {
+                loadAtelierReservations();
+            } else if (tabName === 'stats') {
+                loadStats();
+            }
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = type;
+            alertDiv.textContent = message;
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alertDiv);
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        async function loadCoursReservations() {
+            const container = document.getElementById('coursTableContainer');
+            container.innerHTML = '<div class="loading">Chargement...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/cours/reservations`);
+                const data = await response.json();
+
+                if (data.success && data.reservations) {
+                    const statusFilter = document.getElementById('coursStatusFilter').value;
+                    const dateFilter = document.getElementById('coursDateFilter').value;
+
+                    let filtered = data.reservations;
+
+                    if (statusFilter) {
+                        filtered = filtered.filter(r => r.status === statusFilter);
+                    }
+
+                    if (dateFilter) {
+                        filtered = filtered.filter(r => r.date >= dateFilter);
+                    }
+
+                    updateCoursSummary(data.reservations);
+                    renderCoursTable(filtered);
+                } else {
+                    container.innerHTML = '<div class="error">Erreur lors du chargement des données</div>';
+                }
+            } catch (error) {
+                console.error('Error loading cours reservations:', error);
+                container.innerHTML = '<div class="error">Erreur de connexion au serveur</div>';
+            }
+        }
+
+        async function loadAtelierReservations() {
+            const container = document.getElementById('atelierTableContainer');
+            container.innerHTML = '<div class="loading">Chargement...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/atelier/reservations`);
+                const data = await response.json();
+
+                if (data.success && data.reservations) {
+                    const statusFilter = document.getElementById('atelierStatusFilter').value;
+                    const dateFilter = document.getElementById('atelierDateFilter').value;
+
+                    let filtered = data.reservations;
+
+                    if (statusFilter) {
+                        filtered = filtered.filter(r => r.status === statusFilter);
+                    }
+
+                    if (dateFilter) {
+                        filtered = filtered.filter(r => r.date >= dateFilter);
+                    }
+
+                    updateAtelierSummary(data.reservations);
+                    renderAtelierTable(filtered);
+                } else {
+                    container.innerHTML = '<div class="error">Erreur lors du chargement des données</div>';
+                }
+            } catch (error) {
+                console.error('Error loading atelier reservations:', error);
+                container.innerHTML = '<div class="error">Erreur de connexion au serveur</div>';
+            }
+        }
+
+        function updateCoursSummary(reservations) {
+            const total = reservations.length;
+            const pending = reservations.filter(r => r.status === 'pending').length;
+            const confirmed = reservations.filter(r => r.status === 'confirmed').length;
+
+            document.getElementById('coursTotalCount').textContent = total;
+            document.getElementById('coursPendingCount').textContent = pending;
+            document.getElementById('coursConfirmedCount').textContent = confirmed;
+        }
+
+        function updateAtelierSummary(reservations) {
+            const total = reservations.length;
+            const pending = reservations.filter(r => r.status === 'pending').length;
+            const confirmed = reservations.filter(r => r.status === 'confirmed').length;
+
+            document.getElementById('atelierTotalCount').textContent = total;
+            document.getElementById('atelierPendingCount').textContent = pending;
+            document.getElementById('atelierConfirmedCount').textContent = confirmed;
+        }
+
+        function renderCoursTable(reservations) {
+            const container = document.getElementById('coursTableContainer');
+
+            if (reservations.length === 0) {
+                container.innerHTML = '<div class="loading">Aucune réservation trouvée</div>';
+                return;
+            }
+
+            const html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Email</th>
+                            <th>Date</th>
+                            <th>Heure</th>
+                            <th>Forfait</th>
+                            <th>Statut</th>
+                            <th>Créé</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${reservations.map(r => `
+                            <tr>
+                                <td>#${r.id}</td>
+                                <td>${r.prenom} ${r.nom}</td>
+                                <td>${r.email}</td>
+                                <td>${r.date}</td>
+                                <td>${r.time}</td>
+                                <td>${r.forfait}</td>
+                                <td><span class="status ${r.status}">${r.status === 'pending' ? 'En attente' : r.status === 'confirmed' ? 'Confirmé' : 'Annulé'}</span></td>
+                                <td>${new Date(r.created_at).toLocaleDateString('fr-FR')}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        ${r.status === 'pending' ? `<button class="btn btn-confirm" onclick="confirmReservation('cours', ${r.id})">Confirmer</button>` : ''}
+                                        <button class="btn btn-cancel" onclick="cancelReservation('cours', ${r.id})">Annuler</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            container.innerHTML = html;
+        }
+
+        function renderAtelierTable(reservations) {
+            const container = document.getElementById('atelierTableContainer');
+
+            if (reservations.length === 0) {
+                container.innerHTML = '<div class="loading">Aucune réservation trouvée</div>';
+                return;
+            }
+
+            const html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Email</th>
+                            <th>Date</th>
+                            <th>Heure</th>
+                            <th>Statut</th>
+                            <th>Créé</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${reservations.map(r => `
+                            <tr>
+                                <td>#${r.id}</td>
+                                <td>${r.prenom} ${r.nom}</td>
+                                <td>${r.email}</td>
+                                <td>${r.date}</td>
+                                <td>${r.time}</td>
+                                <td><span class="status ${r.status}">${r.status === 'pending' ? 'En attente' : r.status === 'confirmed' ? 'Confirmé' : 'Annulé'}</span></td>
+                                <td>${new Date(r.created_at).toLocaleDateString('fr-FR')}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        ${r.status === 'pending' ? `<button class="btn btn-confirm" onclick="confirmReservation('atelier', ${r.id})">Confirmer</button>` : ''}
+                                        <button class="btn btn-cancel" onclick="cancelReservation('atelier', ${r.id})">Annuler</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            container.innerHTML = html;
+        }
+
+        async function loadStats() {
+            try {
+                const coursRes = await fetch(`${API_BASE_URL}/cours/reservations`);
+                const atelierRes = await fetch(`${API_BASE_URL}/atelier/reservations`);
+
+                const coursData = await coursRes.json();
+                const atelierData = await atelierRes.json();
+
+                const cours = coursData.reservations || [];
+                const ateliers = atelierData.reservations || [];
+
+                document.getElementById('statsCourTotal').textContent = cours.length;
+                document.getElementById('statsAtelierTotal').textContent = ateliers.length;
+                document.getElementById('statsCoursConfirmed').textContent = cours.filter(r => r.status === 'confirmed').length;
+                document.getElementById('statsAtelierConfirmed').textContent = ateliers.filter(r => r.status === 'confirmed').length;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                showAlert('Erreur lors du chargement des statistiques', 'error');
+            }
+        }
+
+        function confirmReservation(type, id) {
+            // This would require additional backend implementation
+            showAlert('Fonctionnalité à implémenter: Confirmation de réservation', 'success');
+        }
+
+        function cancelReservation(type, id) {
+            // This would require additional backend implementation
+            showAlert('Fonctionnalité à implémenter: Annulation de réservation', 'success');
+        }
+
+        // Load initial data
+        window.addEventListener('load', () => {
+            loadCoursReservations();
+        });
+    </script>
+</body>
+</html>
