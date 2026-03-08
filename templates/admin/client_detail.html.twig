@@ -1,0 +1,93 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Détail Client - Madame Tricote{% endblock %}
+
+{% block body %}
+<div style="font-family: Arial, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px;">
+    <div style="max-width: 1000px; margin: 0 auto;">
+        
+        <!-- HEADER -->
+        <header style="color: white; margin-bottom: 30px;">
+            <a href="{{ path('app_admin') }}" style="color: white; text-decoration: none; font-size: 18px; margin-bottom: 20px; display: inline-block;">← Retour au dashboard</a>
+            <h1 style="font-size: 36px; margin: 10px 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">{{ client.prenom }} {{ client.nom }}</h1>
+        </header>
+
+        <!-- INFO CLIENT -->
+        <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 30px;">
+            <h2 style="color: #333; margin: 0 0 20px 0; border-bottom: 3px solid #667eea; padding-bottom: 10px;">Informations Personnelles</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <p style="margin: 0; color: #666; font-size: 14px;">Email</p>
+                    <p style="margin: 5px 0 20px 0; font-size: 16px; color: #333;">{{ client.email }}</p>
+                </div>
+                <div>
+                    <p style="margin: 0; color: #666; font-size: 14px;">Téléphone</p>
+                    <p style="margin: 5px 0 20px 0; font-size: 16px; color: #333;">{{ client.telephone ?? '-' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ATELIERS DU CLIENT -->
+        <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 30px;">
+            <h2 style="color: #333; margin: 0 0 20px 0; border-bottom: 3px solid #667eea; padding-bottom: 10px;">Ateliers Inscrits ({{ ateliers|length }})</h2>
+            
+            {% if ateliers %}
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background-color: #f5f5f5;">
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Titre</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Date</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Heure</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for atelier in ateliers %}
+                            <tr style="border-bottom: 1px solid #ddd;">
+                                <td style="padding: 12px;">{{ atelier.titre }}</td>
+                                <td style="padding: 12px;">{{ atelier.dateAtelier|date('d/m/Y') }}</td>
+                                <td style="padding: 12px;">{{ atelier.heureDebut|date('H:i') }} - {{ atelier.heureFin|date('H:i') }}</td>
+                                <td style="padding: 12px;">
+                                    <a href="{{ path('atelier_detail', {id: atelier.idAtelier})" style="padding: 6px 12px; background-color: #667eea; color: white; text-decoration: none; border-radius: 4px; font-size: 12px;">Voir détail</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color: #999; text-align: center; padding: 20px;">Ce client n'est inscrit à aucun atelier</p>
+            {% endif %}
+        </div>
+
+        <!-- COACHINGS DU CLIENT -->
+        <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            <h2 style="color: #333; margin: 0 0 20px 0; border-bottom: 3px solid #667eea; padding-bottom: 10px;">Coachings ({{ coachings|length }})</h2>
+            
+            {% if coachings %}
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background-color: #f5f5f5;">
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Date</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Heure Début</th>
+                            <th style="padding: 12px; text-align: left; border-bottom: 2px solid #ddd;">Heure Fin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for coaching in coachings %}
+                            <tr style="border-bottom: 1px solid #ddd;">
+                                <td style="padding: 12px;">{{ coaching.dateCoaching|date('d/m/Y') }}</td>
+                                <td style="padding: 12px;">{{ coaching.heureDebut|date('H:i') }}</td>
+                                <td style="padding: 12px;">{{ coaching.heureFin|date('H:i') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color: #999; text-align: center; padding: 20px;">Ce client n'a pas de coaching</p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

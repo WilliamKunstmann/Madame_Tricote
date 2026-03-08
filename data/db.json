@@ -1,0 +1,64 @@
+{
+  "clients": [
+    {
+      "id_client": 1,
+      "nom": "Dupont",
+      "prenom": "Marie",
+      "email": "marie.dupont@example.com",
+      "telephone": "06 12 34 56 78"
+    },
+    {
+      "id_client": 2,
+      "nom": "Martin",
+      "prenom": "Jean",
+      "email": "jean.martin@example.com",
+      "telephone": "06 98 76 54 32"
+    }
+  ],
+  "ateliers": [
+    {
+      "id_atelier": 1,
+      "titre": "Tricot Débutants",
+      "date_atelier": "2026-03-15",
+      "heure_debut": "10:00:00",
+      "heure_fin": "12:00",
+      "capacite": 6,
+      "inscrits": 2
+    },
+    {
+      "id_atelier": 2,
+      "titre": "Tricot Avancé",
+      "date_atelier": "2026-03-22",
+      "heure_debut": "14:00:00",
+      "heure_fin": "16:00",
+      "capacite": 4,
+      "inscrits": 1
+    }
+  ],
+  "coachings": [
+    {
+      "Id_coaching": 1,
+      "date_coaching": "2026-03-10",
+      "heure_debut": "09:00:00",
+      "heure_fin": "10:00:00",
+      "id_client": 1,
+      "nom": "Dupont",
+      "prenom": "Marie",
+      "email": "marie.dupont@example.com"
+    }
+  ],
+  "participer": [
+    {
+      "id_atelier": 1,
+      "id_client": 1
+    },
+    {
+      "id_atelier": 1,
+      "id_client": 2
+    },
+    {
+      "id_atelier": 2,
+      "id_client": 1
+    }
+  ]
+}
