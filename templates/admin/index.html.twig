@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin - Madame Tricote</title>
+    <link rel="stylesheet" href="{{ asset('Admin.css') }}">
+</head>
+<body>
+    <div class="admin-container">
+        <header>
+            <h1>Panneau d'Administration - Madame Tricote</h1>
+            <p>Gestion des réservations de cours et d'ateliers</p>
+        </header>
+
+        <div id="alertContainer"></div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('cours')">Cours (Coaching)</button>
+            <button class="tab-button" onclick="switchTab('atelier')">Ateliers</button>
+            <button class="tab-button" onclick="switchTab('stats')">Statistiques</button>
+        </div>
+
+        <!-- COURS TAB -->
+        <div id="cours" class="tab-content active">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Filtrer par statut:</label>
+                    <select id="coursStatusFilter" onchange="loadCoursReservations()">
+                        <option value="">Tous</option>
+                        <option value="pending">En attente</option>
+                        <option value="confirmed">Confirmé</option>
+                        <option value="cancelled">Annulé</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>À partir de:</label>
+                    <input type="date" id="coursDateFilter" onchange="loadCoursReservations()">
+                </div>
+                <button class="btn btn-confirm" onclick="loadCoursReservations()">Rafraîchir</button>
+            </div>
+
+            <div class="summary">
+                <div class="summary-card">
+                    <h3>Total de réservations</h3>
+                    <div class="number" id="coursTotalCount">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>En attente</h3>
+                    <div class="number" id="coursPendingCount">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Confirmées</h3>
+                    <div class="number" id="coursConfirmedCount">-</div>
+                </div>
+            </div>
+
+            <div id="coursTableContainer" class="loading">Chargement...</div>
+        </div>
+
+        <!-- ATELIER TAB -->
+        <div id="atelier" class="tab-content">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Filtrer par statut:</label>
+                    <select id="atelierStatusFilter" onchange="loadAtelierReservations()">
+                        <option value="">Tous</option>
+                        <option value="pending">En attente</option>
+                        <option value="confirmed">Confirmé</option>
+                        <option value="cancelled">Annulé</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>À partir de:</label>
+                    <input type="date" id="atelierDateFilter" onchange="loadAtelierReservations()">
+                </div>
+                <button class="btn btn-confirm" onclick="loadAtelierReservations()">Rafraîchir</button>
+            </div>
+
+            <div class="summary">
+                <div class="summary-card">
+                    <h3>Total de réservations</h3>
+                    <div class="number" id="atelierTotalCount">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>En attente</h3>
+                    <div class="number" id="atelierPendingCount">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Confirmées</h3>
+                    <div class="number" id="atelierConfirmedCount">-</div>
+                </div>
+            </div>
+
+            <div id="atelierTableContainer" class="loading">Chargement...</div>
+        </div>
+
+        <!-- STATS TAB -->
+        <div id="stats" class="tab-content">
+            <div class="summary">
+                <div class="summary-card">
+                    <h3>Total Cours</h3>
+                    <div class="number" id="statsCourTotal">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Ateliers</h3>
+                    <div class="number" id="statsAtelierTotal">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Confirmations Cours</h3>
+                    <div class="number" id="statsCoursConfirmed">-</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Confirmations Ateliers</h3>
+                    <div class="number" id="statsAtelierConfirmed">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <script src="{{ asset('JS/Admin.JS') }}"></script>
+
+
+</body>
+</html>
